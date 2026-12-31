@@ -1,0 +1,31 @@
+meta {
+  name: Upload payments
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{loanUrl}}/api/v1/payments/upload
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+body:json {
+  {
+    "payments": [
+      {
+        "loanId": "{{newLoanId}}",
+        "paymentDate": "2026-07-01",
+        "amountPaidInFils": 100500
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}

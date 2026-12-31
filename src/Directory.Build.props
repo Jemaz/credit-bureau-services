@@ -1,0 +1,24 @@
+<Project>
+  <Import Project="../Directory.Build.props" />
+
+  <!-- Decision: the setup of a service is here once. A project named src/<Name>.Api gets all of it, so its own project file stays empty. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Api'))">
+    <ServiceName>$(MSBuildProjectName.Replace('.Api', ''))</ServiceName>
+    <OpenApiGenerateDocumentsOptions>--file-name $(ServiceName.ToLowerInvariant())</OpenApiGenerateDocumentsOptions>
+    <ServiceSeed>$(MSBuildThisFileDirectory)../seed/$(ServiceName)Seed.cs</ServiceSeed>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ServiceName)' != ''">
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Common/Common.csproj" />
+    <Content Include="$(MSBuildThisFileDirectory)appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Each service compiles only its own seed file, because it can only reach its own database. -->
+  <ItemGroup Condition="'$(ServiceName)' != '' And Exists('$(ServiceSeed)')">
+    <Compile Include="$(ServiceSeed)" Link="Seed.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../seed/SeedIds.cs" Link="SeedIds.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,96 @@
+name: loan-credit
+
+# Every service is locked down in the same way.
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# Every service gets the same addresses. The other settings are in src/appsettings.json.
+x-settings: &settings
+  Auth__MetadataAddress: http://identity-service:8080/.well-known/openid-configuration
+  Auth__KeysAddress: http://identity-service:8080/.well-known/jwks.json
+  Services__Identity: http://identity-service:8080
+  Services__Customer: http://customer-service:8080
+  Services__Loan: http://loan-service:8080
+  Seed__Enabled: ${SEED_DEMO_DATA:-true}
+
+# Start order: postgres, identity, customer, loan, scoring. Each one waits until the one before it is healthy.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo-postgres}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:-demo-identity}
+      CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD:-demo-customer}
+      LOAN_DB_PASSWORD: ${LOAN_DB_PASSWORD:-demo-loan}
+      SCORING_DB_PASSWORD: ${SCORING_DB_PASSWORD:-demo-scoring}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/create-databases.sh:/docker-entrypoint-initdb.d/create-databases.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  identity-service:
+    <<: *service
+    build: { context: ., target: service, args: { SERVICE: Identity } }
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      <<: *settings
+      Auth__SigningKeyPath: /keys/signing-key.pem
+      ConnectionStrings__Database: Host=postgres;GSS Encryption Mode=Disable;Database=identity;Username=identity;Password=${IDENTITY_DB_PASSWORD:-demo-identity}
+      ServiceClients__loan-service: ${LOAN_CLIENT_SECRET:-demo-loan-client}
+      ServiceClients__scoring-service: ${SCORING_CLIENT_SECRET:-demo-scoring-client}
+    volumes: ["signing-key:/keys"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  customer-service:
+    <<: *service
+    build: { context: ., target: service, args: { SERVICE: Customer } }
+    ports: ["127.0.0.1:8082:8080"]
+    environment:
+      <<: *settings
+      ConnectionStrings__Database: Host=postgres;GSS Encryption Mode=Disable;Database=customer;Username=customer;Password=${CUSTOMER_DB_PASSWORD:-demo-customer}
+    depends_on: { identity-service: { condition: service_healthy } }
+
+  loan-service:
+    <<: *service
+    build: { context: ., target: service, args: { SERVICE: Loan } }
+    ports: ["127.0.0.1:8083:8080"]
+    environment:
+      <<: *settings
+      ConnectionStrings__Database: Host=postgres;GSS Encryption Mode=Disable;Database=loan;Username=loan;Password=${LOAN_DB_PASSWORD:-demo-loan}
+      ServiceClient__Id: loan-service
+      ServiceClient__Secret: ${LOAN_CLIENT_SECRET:-demo-loan-client}
+    depends_on: { customer-service: { condition: service_healthy } }
+
+  scoring-service:
+    <<: *service
+    build: { context: ., target: service, args: { SERVICE: Scoring } }
+    ports: ["127.0.0.1:8084:8080"]
+    environment:
+      <<: *settings
+      ConnectionStrings__Database: Host=postgres;GSS Encryption Mode=Disable;Database=scoring;Username=scoring;Password=${SCORING_DB_PASSWORD:-demo-scoring}
+      ServiceClient__Id: scoring-service
+      ServiceClient__Secret: ${SCORING_CLIENT_SECRET:-demo-scoring-client}
+    depends_on: { loan-service: { condition: service_healthy } }
+
+  tests:
+    profiles: [test]
+    build: { context: ., target: tests }
+    environment:
+      IDENTITY_URL: http://identity-service:8080
+      CUSTOMER_URL: http://customer-service:8080
+      LOAN_URL: http://loan-service:8080
+      SCORING_URL: http://scoring-service:8080
+    depends_on: { scoring-service: { condition: service_healthy } }
+
+volumes:
+  postgres-data:
+  signing-key:

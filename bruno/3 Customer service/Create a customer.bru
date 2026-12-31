@@ -1,0 +1,42 @@
+meta {
+  name: Create a customer
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{customerUrl}}/api/v1/customers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+body:json {
+  {
+    "civilId": "{{newCivilId}}",
+    "name": "Test Customer",
+    "dateOfBirth": "1990-01-01"
+  }
+}
+
+vars:post-response {
+  newCustomerId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  // A Civil ID must be new and have a correct check digit, so each send makes one.
+  const weights = [2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+  let start, checkDigit;
+  do {
+    start = "2900101" + String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+    checkDigit = 11 - weights.reduce((sum, weight, i) => sum + weight * Number(start[i]), 0) % 11;
+  } while (checkDigit > 9);
+  bru.setVar("newCivilId", start + checkDigit);
+}

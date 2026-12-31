@@ -1,0 +1,23 @@
+meta {
+  name: Get customer by Civil ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{customerUrl}}/api/v1/customers/by-civil-id/:civilId
+  body: none
+  auth: bearer
+}
+
+params:path {
+  civilId: {{demoCivilId}}
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+assert {
+  res.status: eq 200
+}

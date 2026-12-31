@@ -1,0 +1,28 @@
+meta {
+  name: Get the credit grade of that customer
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{scoringUrl}}/api/v1/customers/:customerId/credit-score/recalculate
+  body: none
+  auth: bearer
+}
+
+params:path {
+  customerId: {{applicantId}}
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.grade: eq B
+}
+
+docs {
+  This calculates the grade now, so it also works for a customer who is too new to have a saved grade.
+}

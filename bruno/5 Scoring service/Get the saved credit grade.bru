@@ -1,0 +1,23 @@
+meta {
+  name: Get the saved credit grade
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{scoringUrl}}/api/v1/customers/:customerId/credit-score
+  body: none
+  auth: bearer
+}
+
+params:path {
+  customerId: {{demoCustomerId}}
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+assert {
+  res.status: eq 200
+}

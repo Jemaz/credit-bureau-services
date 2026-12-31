@@ -1,0 +1,19 @@
+meta {
+  name: List the users
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{identityUrl}}/api/v1/users
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+assert {
+  res.status: eq 200
+}

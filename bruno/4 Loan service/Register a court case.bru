@@ -1,0 +1,30 @@
+meta {
+  name: Register a court case
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{loanUrl}}/api/v1/litigations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+body:json {
+  {
+    "courtId": "KWT-2026-TEST",
+    "loanId": "{{newLoanId}}"
+  }
+}
+
+vars:post-response {
+  newLitigationId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Find any customer by Civil ID
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{customerUrl}}/api/v1/customers/by-civil-id/:civilId
+  body: none
+  auth: bearer
+}
+
+params:path {
+  civilId: {{demoApplicantCivilId}}
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+vars:post-response {
+  applicantId: res.body.id
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  This customer has no loan at the bank. A bank can look up any customer, because it needs to before a first loan.
+}

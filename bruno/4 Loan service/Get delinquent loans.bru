@@ -1,0 +1,23 @@
+meta {
+  name: Get delinquent loans
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{loanUrl}}/api/v1/customers/:customerId/loans/delinquent
+  body: none
+  auth: bearer
+}
+
+params:path {
+  customerId: {{demoLateCustomerId}}
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+assert {
+  res.status: eq 200
+}

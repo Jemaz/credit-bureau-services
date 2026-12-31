@@ -1,0 +1,46 @@
+meta {
+  name: Get the credit grade of each customer
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{scoringUrl}}/api/v1/customers/:customerId/credit-score
+  body: none
+  auth: bearer
+}
+
+params:path {
+  customerId: {{gradeCustomerId}}
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+script:pre-request {
+  const customers = bru.getVar("bankCustomers");
+  if (!customers || customers.length === 0) throw new Error("Send 'Get all customers of the bank' first.");
+  bru.setVar("gradeCustomerId", customers[bru.getVar("nextCustomer")].customerId);
+}
+
+tests {
+  const customers = bru.getVar("bankCustomers");
+  const index = bru.getVar("nextCustomer");
+  const { name } = customers[index];
+  const status = res.getStatus();
+
+  // A new customer has no grade until the timed job runs, which takes up to 60 seconds.
+  test(name + ": " + (status === 200 ? "grade " + res.getBody().grade : status === 404 ? "no grade yet" : "error " + status), function () {
+    expect(status).to.be.oneOf([200, 404]);
+  });
+
+  const isLast = index + 1 === customers.length;
+  bru.setVar("nextCustomer", isLast ? 0 : index + 1);
+  if (![200, 404].includes(status)) bru.runner.setNextRequest(null);
+  else if (!isLast) bru.runner.setNextRequest("Get the credit grade of each customer");
+}
+
+docs {
+  The grade covers the loans of all banks. The Tests tab shows the name and the grade of the customer.
+}

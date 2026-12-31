@@ -1,0 +1,29 @@
+meta {
+  name: Block the new customer from loans
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{customerUrl}}/api/v1/customers/:customerId/loan-eligibility
+  body: json
+  auth: bearer
+}
+
+params:path {
+  customerId: {{newCustomerId}}
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+body:json {
+  {
+    "loanEligibility": "Blocked"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

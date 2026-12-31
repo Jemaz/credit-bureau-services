@@ -1,0 +1,43 @@
+vars:pre-request {
+  identityUrl: http://localhost:8081
+  customerUrl: http://localhost:8082
+  loanUrl: http://localhost:8083
+  scoringUrl: http://localhost:8084
+  bankUsername: bank.officer
+  bankPassword: Bank#Demo2026
+  bureauUsername: bureau.admin
+  bureauPassword: Bureau#Demo2026
+  loanClientSecret: demo-loan-client
+  bankUserId: 20000000-0000-0000-0000-000000000002
+  demoCustomerId: 30000000-0000-0000-0000-000000000001
+  demoCivilId: 285010100015
+  demoApplicantCivilId: 295060600068
+  demoLateCustomerId: 30000000-0000-0000-0000-000000000003
+}
+
+docs {
+  Run the folder **1 Log in** first. It logs in both users below, and every other request already uses the right one.
+
+  ## Log in as a bank user
+
+  `bank.officer` works for Gulf Demo Bank and sees only the loans of that bank.
+
+  - **Customer service:** look up any customer. With `ReadWrite` rights from the bureau, also create and update customers
+  - **Loan service:** list the bank's customers, create loans, see loans and payments, upload payments
+  - **Scoring service:** get or recalculate a credit grade
+
+  ## Log in as a credit bureau user
+
+  `bureau.admin` works for the credit bureau and sees the loans of every bank.
+
+  - **Identity service:** list the users and change their rights
+  - **Customer service:** look up, create and update customers, block or unblock them
+  - **Loan service:** see loans and payments, upload payments, manage court cases
+  - **Scoring service:** get or recalculate a credit grade, see the grade history
+
+  ## Good to know
+
+  - To see the whole flow of a bank, run the folder **6 How a bank uses the API**.
+  - A token is valid for 15 minutes. After a 401, log in again.
+  - Requests for the "new" customer, loan or court case need the matching Create request first.
+}

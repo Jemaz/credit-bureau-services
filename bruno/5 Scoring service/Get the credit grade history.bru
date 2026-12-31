@@ -1,0 +1,28 @@
+meta {
+  name: Get the credit grade history
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{scoringUrl}}/api/v1/customers/:customerId/credit-score/history
+  body: none
+  auth: bearer
+}
+
+params:path {
+  customerId: {{newCustomerId}}
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body[0].grade: isString
+}
+
+docs {
+  One row for each change of the grade, newest first. Only the credit bureau can read it.
+}

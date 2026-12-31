@@ -1,0 +1,23 @@
+meta {
+  name: Get the court case
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{loanUrl}}/api/v1/litigations/:litigationId
+  body: none
+  auth: bearer
+}
+
+params:path {
+  litigationId: {{newLitigationId}}
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+assert {
+  res.status: eq 200
+}

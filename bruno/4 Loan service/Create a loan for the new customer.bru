@@ -1,0 +1,33 @@
+meta {
+  name: Create a loan for the new customer
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{loanUrl}}/api/v1/loans
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+body:json {
+  {
+    "customerId": "{{newCustomerId}}",
+    "startDate": "2026-06-01",
+    "tenorMonths": 24,
+    "amountInFils": 5000000,
+    "annualRatePercent": 5.5
+  }
+}
+
+vars:post-response {
+  newLoanId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

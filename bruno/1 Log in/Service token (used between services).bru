@@ -1,0 +1,22 @@
+meta {
+  name: Service token (used between services)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{identityUrl}}/api/v1/auth/service-token
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "clientId": "loan-service",
+    "clientSecret": "{{loanClientSecret}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

@@ -1,0 +1,48 @@
+meta {
+  name: Get all customers of the bank
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{loanUrl}}/api/v1/customers
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:pre-request {
+  const after = bru.getVar("customersAfter");
+  if (after) req.setUrl(req.getUrl() + "?after=" + after);
+}
+
+script:post-response {
+  if (res.getStatus() !== 200) {
+    bru.setVar("customersAfter", "");
+    bru.runner.setNextRequest(null);
+    return;
+  }
+
+  // A page has up to 200 customers. A full page means that there can be more.
+  const page = res.getBody();
+  const earlier = bru.getVar("customersAfter") ? bru.getVar("bankCustomers") : [];
+  const customers = earlier.concat(page);
+  const morePages = page.length === 200;
+  bru.setVar("bankCustomers", customers);
+  bru.setVar("customersAfter", morePages ? page[page.length - 1].customerId : "");
+  bru.setVar("nextCustomer", 0);
+
+  if (morePages) bru.runner.setNextRequest("Get all customers of the bank");
+  else if (customers.length === 0) bru.runner.setNextRequest("Find any customer by Civil ID");
+}
+
+docs {
+  The bank comes from the token, so a bank gets only the customers who have a loan with it.
+}

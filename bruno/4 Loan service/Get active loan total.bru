@@ -1,0 +1,23 @@
+meta {
+  name: Get active loan total
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{loanUrl}}/api/v1/customers/:customerId/loans/active-total
+  body: none
+  auth: bearer
+}
+
+params:path {
+  customerId: {{demoCustomerId}}
+}
+
+auth:bearer {
+  token: {{bankToken}}
+}
+
+assert {
+  res.status: eq 200
+}

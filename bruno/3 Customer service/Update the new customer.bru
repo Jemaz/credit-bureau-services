@@ -1,0 +1,30 @@
+meta {
+  name: Update the new customer
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{customerUrl}}/api/v1/customers/:customerId
+  body: json
+  auth: bearer
+}
+
+params:path {
+  customerId: {{newCustomerId}}
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+body:json {
+  {
+    "name": "Test Customer Renamed",
+    "dateOfBirth": "1990-01-01"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

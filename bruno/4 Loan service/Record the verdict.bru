@@ -1,0 +1,30 @@
+meta {
+  name: Record the verdict
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{loanUrl}}/api/v1/litigations/:litigationId/verdict
+  body: json
+  auth: bearer
+}
+
+params:path {
+  litigationId: {{newLitigationId}}
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+body:json {
+  {
+    "status": "Guilty",
+    "verdictDate": "2026-12-01"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

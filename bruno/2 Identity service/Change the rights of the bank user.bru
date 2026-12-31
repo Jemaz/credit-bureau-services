@@ -1,0 +1,29 @@
+meta {
+  name: Change the rights of the bank user
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{identityUrl}}/api/v1/users/:userId/customer-access
+  body: json
+  auth: bearer
+}
+
+params:path {
+  userId: {{bankUserId}}
+}
+
+auth:bearer {
+  token: {{bureauToken}}
+}
+
+body:json {
+  {
+    "customerAccess": "ReadWrite"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

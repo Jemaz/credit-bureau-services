@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Customer.Api/Customer.Api.csproj" />
+    <ProjectReference Include="../../src/Loan.Api/Loan.Api.csproj" />
+    <ProjectReference Include="../../src/Scoring.Api/Scoring.Api.csproj" />
+  </ItemGroup>
+</Project>
